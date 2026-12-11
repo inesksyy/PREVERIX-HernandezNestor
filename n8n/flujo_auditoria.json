@@ -1,0 +1,88 @@
+{
+  "name": "PREVERIX - Auditoría Día 5",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Disparador manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1/PFinal/app/api/auditoria.php",
+        "options": {}
+      },
+      "id": "auditoria-http",
+      "name": "Obtener auditoría",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.vacios.length }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "vacios-if",
+      "name": "IF hay vacíos",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [640, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {"name":"Content-Type","value":"application/json"},
+            {"name":"x-goog-api-key","value":"={{ $env.GEMINI_API_KEY }}"}
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({contents:[{parts:[{text:'Redacta exactamente cinco líneas con el siguiente JSON de auditoría. No inventes datos. Solo resume vacíos y tareas.\\n' + JSON.stringify($json)}]}]}) }}"
+      },
+      "id": "gemini-summary",
+      "name": "Gemini resume vacíos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [860, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1/PFinal/app/api/informe.php",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({expediente_id:$node['Obtener auditoría'].json.expediente_id,resumen:($json.candidates && $json.candidates[0] ? $json.candidates[0].content.parts[0].text : 'Sin resumen disponible').substring(0,1000)}) }}"
+      },
+      "id": "guardar-informe",
+      "name": "Guardar informe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 220]
+    }
+  ],
+  "connections": {
+    "Disparador manual": {"main":[[{"node":"Obtener auditoría","type":"main","index":0}]]},
+    "Obtener auditoría": {"main":[[{"node":"IF hay vacíos","type":"main","index":0}]]},
+    "IF hay vacíos": {"main":[[{"node":"Gemini resume vacíos","type":"main","index":0}],[]]},
+    "Gemini resume vacíos": {"main":[[{"node":"Guardar informe","type":"main","index":0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder":"v1"},
+  "versionId": "00000000-0000-0000-0000-000000000005"
+}

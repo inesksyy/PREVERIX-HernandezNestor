@@ -96,22 +96,22 @@ de uso:
 
 ## 5. Alcance y funcionalidades principales
 
-### Funcionalidades planificadas (no implementadas aún)
+### Funcionalidades y estado
 
-Las siguientes funcionalidades están completamente especificadas en
-los documentos de diseño y requisitos, pero el código de la
-aplicación aún no ha sido desarrollado.
+El corte del día 3 implementa el núcleo de expediente, directorio,
+fuentes y afirmaciones. Las funcionalidades restantes continúan
+especificadas como trabajo pendiente.
 
 | Módulo | Descripción |
 |---|---|
-| **Expedientes** | Crear y consultar el expediente comercial con cliente, sector, oferta, áreas de interés y ruta seleccionada. |
-| **Fuentes** | Registrar el origen de cada dato: título, URL o referencia, autor (si está disponible), fecha del dato y fecha de consulta. |
-| **Evidencias** | Almacenar afirmaciones con estado de evidencia y estado de vigencia, respaldadas por una o más fuentes. |
-| **Directorio** | Visualizar empresas, sedes, cargos, personas y vínculos laborales como entidades separadas. |
-| **Extractor IA** | Recibir un texto proporcionado por el usuario y generar propuestas de afirmaciones estructuradas en JSON para revisión. |
-| **Auditor de vacíos** | Comparar las áreas y niveles planificados con los registros existentes y mostrar los elementos pendientes o no registrados. |
-| **Agente estratega** | Analizar el expediente y proponer próximos pasos para la ruta R01 cuando existan evidencias suficientes. |
-| **Exportación de reporte** | Generar un documento exportable con el expediente, directorio, afirmaciones y vacíos auditados en formato PDF o HTML. |
+| **Expedientes** | Crear y consultar ficha con cliente, sector, oferta, áreas de interés, ruta y objetivo. Implementado en el corte del día 3. |
+| **Fuentes** | Registrar título, URL o referencia, autor, fecha del dato y fecha de consulta. Implementado en el corte del día 3. |
+| **Evidencias** | Guardar afirmaciones con estados de evidencia y vigencia, asociadas obligatoriamente a fuentes. Implementado en el corte del día 3. |
+| **Directorio** | Registrar y visualizar empresas y cargos. Sedes, personas y vínculos están modelados para siguientes iteraciones. |
+| **Extractor IA** | Implementado en el corte del día 4: prompt versionado, salida JSON, reintento y contingencia Gemini/Groq. |
+| **Auditor de vacíos** | Implementado para el día 5 con nueve celdas, estados, tareas y mapa. |
+| **Agente estratega** | Implementado como Ruta A con plan R01 validado y acciones tras aceptar. |
+| **Exportación de reporte** | Pendiente para siguientes iteraciones. |
 
 ### Fuera del alcance del PMV
 
@@ -174,9 +174,9 @@ Actividades asociadas:
 
 ## 8. Estructura de carpetas
 
-La estructura siguiente refleja la organización planificada del
-proyecto. Las carpetas marcadas como *(pendiente)* corresponden a
-componentes aún no creados.
+La estructura actual incluye la aplicación del día 3 y la documentación
+del diseño. Los módulos de extracción, auditoría y estrategia siguen
+pendientes.
 
 ```
 PFinal/
@@ -200,23 +200,22 @@ PFinal/
 │           ├── ADR-004-php.md
 │           └── ADR-005-gemini.md
 │
-├── app/                          # Aplicación PHP (pendiente)
-│   ├── controllers/
-│   ├── services/
-│   ├── repositories/
-│   ├── models/
-│   └── views/
+├── app/
+│   ├── Services/                 # Validación y reglas de negocio
+│   └── Repositories/             # Persistencia PDO
 │
-├── public/                       # Punto de entrada web (pendiente)
+├── public/                       # Interfaz web
 │   ├── index.php
-│   ├── css/
-│   └── js/
+│   └── assets/                   # CSS y JavaScript
 │
-├── config/                       # Configuración de base de datos (pendiente)
-│   └── database.php
+├── config/                       # Configuración local de base de datos
+│   ├── database.php
+│   └── database.example.php
 │
-└── sql/                          # Scripts de creación de base de datos (pendiente)
-    └── preverix_schema.sql
+├── sql/                          # Esquema MySQL
+│   └── preverix_schema.sql
+└── docs/
+    └── D3-demo.md                # Guion de demostración
 ```
 
 ---
@@ -305,9 +304,8 @@ especificación y deben respetarse durante toda la implementación:
 
 ## 11. Requisitos para ejecutar el proyecto
 
-> El código de la aplicación aún no ha sido desarrollado.
-> Los requisitos siguientes corresponden al entorno previsto
-> para la ejecución del PMV una vez implementado.
+La aplicación se ejecuta localmente con PHP y MySQL/MariaDB mediante
+XAMPP.
 
 | Requisito | Versión mínima recomendada |
 |---|---|
@@ -317,45 +315,43 @@ especificación y deben respetarse durante toda la implementación:
 | XAMPP | 8.x para Windows |
 | Navegador web | Cualquier navegador moderno |
 | Git | 2.x |
-| Clave de API Gemini | Pendiente de definir |
+| Clave de API Gemini | No necesaria para el corte del día 3 |
 
 ---
 
 ## 12. Instalación y ejecución local
 
-> **Estado:** pendiente de implementación. Las instrucciones
-> siguientes describen el procedimiento previsto y se
-> actualizarán cuando el código esté disponible.
+### Pasos
 
-### Pasos previstos
-
-1. Clonar el repositorio:
-   ```
-   git clone https://github.com/[usuario]/preverix.git
-   ```
-
-2. Colocar la carpeta del proyecto dentro del directorio `htdocs`
+1. Colocar la carpeta del proyecto dentro del directorio `htdocs`
    de XAMPP.
 
-3. Iniciar Apache y MySQL desde el panel de control de XAMPP.
+2. Iniciar Apache y MySQL desde el panel de control de XAMPP.
 
-4. Importar el esquema de base de datos desde `sql/preverix_schema.sql`
-   mediante phpMyAdmin o el cliente MySQL de línea de comandos.
+3. Importar `sql/preverix_schema.sql` desde phpMyAdmin. El script crea
+   la base `preverix` y sus tablas.
 
-5. Copiar el archivo de configuración de ejemplo y completar
-   los parámetros de conexión:
-   ```
-   config/database.php
-   ```
-   No incluir credenciales en el repositorio.
+4. `config/database.php` trae los valores predeterminados de XAMPP
+   (`root`, contraseña vacía). Ajusta ese archivo o define las variables
+   `PREVERIX_DB_HOST`, `PREVERIX_DB_NAME`, `PREVERIX_DB_USER` y
+   `PREVERIX_DB_PASSWORD`.
 
-6. Configurar la clave de la API Gemini como variable de entorno
-   o en un archivo de configuración excluido del control de versiones.
-
-7. Acceder al sistema desde el navegador:
+5. Acceder al sistema desde el navegador:
    ```
    http://localhost/preverix/public/
    ```
+
+### Flujo del prototipo
+
+El trabajo del expediente está separado en cuatro pantallas navegables:
+
+- **P1 · Ficha de expediente:** consulta el expediente activo y la matriz F del D0, incluidas sus prioridades y consultas propuestas (aún no ejecutadas), o crea uno.
+- **P2 · Directorio:** busca y filtra expedientes por texto, país, sector y ruta; muestra la ficha completa de cada uno y conserva la gestión de empresas y cargos vinculados. Diez expedientes DEMO para probar los filtros se preparan en [sql/seed_demo_expedientes.sql](./sql/seed_demo_expedientes.sql).
+- **P3 · Detalle con evidencia:** consulta afirmaciones y fuentes del elemento seleccionado; también permite registrar fuentes.
+- **P4 · Registrar afirmación:** guarda un dato asociado a un elemento y al menos una fuente.
+- **P5 · Extraer afirmaciones:** ejecuta el extractor IA, aplica las ocho reglas VR y muestra altas y descartes.
+- **P6 · Auditor y mapa:** clasifica las nueve celdas y muestra vacíos y tareas correctivas.
+- **P7 · Plan R01 y reporte:** importa y valida el JSON del agente, acepta acciones e imprime el reporte.
 
 ---
 
@@ -368,11 +364,15 @@ especificación y deben respetarse durante toda la implementación:
 | Modelo de datos | ✅ Documentado |
 | Arquitectura C4 | ✅ Documentado |
 | Decisiones arquitectónicas (ADRs) | ✅ Documentado (5 ADRs) |
-| Esquema SQL de la base de datos | ⏳ Pendiente |
-| Implementación del backend (PHP) | ⏳ Pendiente |
-| Implementación de las vistas | ⏳ Pendiente |
-| Integración con API Gemini | ⏳ Pendiente |
-| Pruebas | ⏳ Pendiente |
+| Esquema SQL de la base de datos | ✅ Corte del día 4 |
+| Ficha, directorio y evidencia en PHP | ✅ Corte del día 3 |
+| Extractor IA y verificador de ocho reglas | ✅ Corte del día 4 |
+| Servidor MCP de solo lectura | ✅ Cuatro herramientas; requiere usuario SELECT |
+| Auditor, mapa y agente R01 | ✅ Implementado |
+| Flujo n8n y endpoints | ✅ Implementado y exportado |
+| Pruebas E1 a E5 y A1 a A5 | ⏳ Pendiente de ejecución y observación real |
+| Suite del Día 6 | ✅ 15 pruebas PHPUnit en verde |
+| Seguridad y gobernanza | ✅ Documentados; pruebas finales pendientes |
 
 ---
 
@@ -389,8 +389,9 @@ especificación y deben respetarse durante toda la implementación:
 | [ADR-003 – Afirmaciones y fuentes](.kiro/docs/adr/ADR-003-evidencias.md) | Separación de afirmaciones y fuentes con tabla intermedia. |
 | [ADR-004 – PHP como backend](.kiro/docs/adr/ADR-004-php.md) | Justificación de PHP frente a Python y Node.js. |
 | [ADR-005 – API Gemini](.kiro/docs/adr/ADR-005-gemini.md) | Justificación de Gemini y comportamiento ante fallo de la API. |
+| [Guion de demostración del día 3](docs/D3-demo.md) | Secuencia sugerida para grabar el video de hasta 3 minutos. |
 
 ---
 
-*Documento generado el 6 de diciembre de 2026.*
+*Documento actualizado el 7 de diciembre de 2026.*
 *Este archivo se actualizará conforme avance la implementación del proyecto.*

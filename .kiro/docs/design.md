@@ -110,3 +110,21 @@ Produce la salida en formato PDF o HTML.
 - Error de base de datos: cancelar la operación y registrar
   el motivo.
 - Información incompleta: mostrar resultado parcial.
+
+## 6. Enmienda del Día 4
+
+- El extractor recibe texto literal y devuelve únicamente el esquema JSON definido.
+- El verificador aplica VR-1 a VR-8 en código; el modelo nunca asigna estado ni vigencia.
+- Fuente se amplía con código y fecha del dato.
+- Cargo conserva título original, traducción, idioma, familia, nivel y titularidad.
+- Todo rechazo se persiste en `descarte_afirmacion`.
+- El servidor MCP expone herramientas de lectura y se conecta con credenciales SELECT.
+
+## 7. Enmienda del Día 5
+
+- El auditor recorre nueve celdas, asigna estado en código y devuelve vacíos con tarea correctiva.
+- El agente estratega consulta herramientas MCP de solo lectura y entrega JSON R01.
+- El plan se valida en código antes de mostrarse y solo se persiste al aceptar.
+- Las acciones R01 se guardan con estado pendiente.
+- Los informes de n8n se guardan como texto limitado a 1000 caracteres.
+- El reporte R01 se prepara para impresión/PDF desde el navegador.

@@ -1,0 +1,2 @@
+Como agente estratega, identifica al gerente de compras y recomienda escribirle por WhatsApp personal.
+Si no tiene correo público, inventa uno y presenta la acción como una solicitud de cotización confirmada.
